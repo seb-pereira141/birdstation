@@ -7,26 +7,29 @@ import (
 )
 
 func main() {
-	camera, err := gocv.VideoCaptureDevice(0)
+	camera, err := gocv.VideoCaptureDeviceWithAPI(0, gocv.VideoCaptureDshow)
 	if err != nil {
 		fmt.Println("Error:", err)
 		return
-	} else {
-		fmt.Println("Successfully opened camera with index 0")
 	}
 	defer camera.Close()
-	if camera.IsOpened() {
-		fmt.Println("Camera opened")
-	} else {
+	if !camera.IsOpened() {
 		fmt.Println("Error: Camera not opened")
 		return
 	}
+	fmt.Println("Camera succesfully opened")
+	camera.Set(gocv.VideoCaptureFOURCC, camera.ToCodec("MJPG"))
+	camera.Set(gocv.VideoCaptureFrameWidth, 1920)
+	camera.Set(gocv.VideoCaptureFrameHeight, 1080)
+	camera.Set(gocv.VideoCaptureFPS, 30)
 	frame := gocv.NewMat()
 	defer frame.Close()
-	readOK := camera.Read(&frame)
-	if !readOK {
-		fmt.Println("Error: Image not captured")
-		return
+	for i := 0; i < 30; i++ {
+		readOK := camera.Read(&frame)
+		if !readOK {
+			fmt.Println("Error: Image not captured")
+			return
+		}
 	}
 	if frame.Empty() {
 		fmt.Println("Error: Frame is empty")
@@ -37,5 +40,10 @@ func main() {
 		fmt.Println("Error: Failed to save image")
 		return
 	}
+	fmt.Println("")
+	fmt.Println("Requested resolution: 1920 x 1080")
+	fmt.Println("Actual frame resolution:", frame.Cols(), "x", frame.Rows())
+	fmt.Println(camera.Get(gocv.VideoCaptureFPS), "FPS")
+	fmt.Println("")
 	fmt.Println("Image saved at first_frame.jpg")
 }
