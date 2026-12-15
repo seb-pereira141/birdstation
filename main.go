@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"time"
 
 	"gocv.io/x/gocv"
 )
@@ -34,10 +33,10 @@ func main() {
 			return
 		}
 	}
-	startCapture := time.Now()
-	elapsed := time.Since(startCapture)
-	frameCount := 0
-	for elapsed < 10*time.Second {
+	window := gocv.NewWindow("Birdstation")
+	defer window.Close()
+	var key int
+	for key != 'q' {
 		readOK := camera.Read(&frame)
 		if !readOK {
 			fmt.Println("Error: Image not captured")
@@ -47,22 +46,20 @@ func main() {
 			fmt.Println("Error: Image not captured")
 			return
 		}
-		frameCount++
-		elapsed = time.Since(startCapture)
+		err := window.IMShow(frame)
+		if err != nil {
+			fmt.Println("Error:", err)
+			return
+		}
+		key = window.WaitKey(1)
+		if key == 's' {
+			captureOK := gocv.IMWrite("snapshot.jpg", frame)
+			if captureOK {
+				fmt.Println("Snapshot captured as snapshot.jpg")
+			} else {
+				fmt.Println("Snapshot error")
+			}
+		}
 	}
-	fps := float64(frameCount) / elapsed.Seconds()
 
-	saved := gocv.IMWrite("first_frame.jpg", frame)
-	if !saved {
-		fmt.Println("Error: Failed to save image")
-		return
-	}
-	fmt.Println("")
-	fmt.Println("Requested resolution: 1920 x 1080")
-	fmt.Println("Actual frame resolution:", frame.Cols(), "x", frame.Rows())
-	fmt.Println(fps, "FPS (frameCount/elapsed)")
-	fmt.Println(camera.Get(gocv.VideoCaptureFPS), "FPS (get gocv)")
-	fmt.Println("Codec:", camera.CodecString())
-	fmt.Println("")
-	fmt.Println("Image saved at first_frame.jpg")
 }
