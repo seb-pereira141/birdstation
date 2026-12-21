@@ -58,7 +58,7 @@ func main() {
 		return
 	}
 	fmt.Println("")
-	fmt.Println("Requested resolution: 1920 x 1080")
+	fmt.Println("Requested resolution:", usbCfg.FrameHeight, "x", usbCfg.FrameWidth)
 	fmt.Println("Actual frame resolution:", frame.Cols(), "x", frame.Rows())
 	fmt.Println(fps, "FPS (frameCount/elapsed)")
 	fmt.Println(camera.Get(gocv.VideoCaptureFPS), "FPS (get gocv)")
