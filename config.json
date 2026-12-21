@@ -1,0 +1,13 @@
+{
+    "usb_cameras": [
+        {
+            "name": "usb1",
+            "device_index": 0,
+            "video_backend": 700,
+            "frame_width": 1920,
+            "frame_height": 1080,
+            "fps": 30,
+            "codec": "MJPG"
+        }
+    ]
+}

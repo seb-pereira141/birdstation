@@ -4,21 +4,23 @@ import (
 	"fmt"
 
 	"github.com/seb-pereira141/birdstation/capture"
+	"github.com/seb-pereira141/birdstation/config"
 
 	"gocv.io/x/gocv"
 )
 
 func main() {
-	cfg := capture.USBConfig{
-		Name:         "usb1",
-		DeviceIndex:  0,
-		VideoBackend: gocv.VideoCaptureDshow,
-		FrameWidth:   1920,
-		FrameHeight:  1080,
-		FPS:          30,
-		CodecFOURCC:  "MJPG",
+	cfg, err := config.Load("config.json")
+	if err != nil {
+		fmt.Println("Error of loading config:", err)
+		return
 	}
-	camera, err := capture.OpenUSB(cfg)
+	usbCfg, err := cfg.GetUSBCamera("usb1")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	camera, err := capture.OpenUSB(usbCfg)
 	if err != nil {
 		fmt.Println("Error:", err)
 		return
