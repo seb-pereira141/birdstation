@@ -19,6 +19,7 @@ type USBConfig struct {
 func OpenUSB(cfg USBConfig) (*gocv.VideoCapture, error) {
 	camera, err := gocv.VideoCaptureDeviceWithAPI(cfg.DeviceIndex, cfg.VideoBackend)
 	if err != nil {
+		camera.Close()
 		return nil, err
 	}
 	if !camera.IsOpened() {

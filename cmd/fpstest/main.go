@@ -15,7 +15,12 @@ func main() {
 		fmt.Println("Error of loading config:", err)
 		return
 	}
-	camera, err := capture.OpenUSB(cfg.USBCameras[0])
+	usbCfg, err := cfg.GetUSBCamera("usb1")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	camera, err := capture.OpenUSB(usbCfg)
 	if err != nil {
 		fmt.Println("Error:", err)
 		return
