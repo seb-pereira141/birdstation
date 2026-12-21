@@ -22,7 +22,27 @@ func Load(path string) (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
+	err = cfg.Validate()
+	if err != nil {
+		return Config{}, err
+	}
 	return cfg, nil
+}
+
+func (cfg Config) Validate() error {
+	names := make(map[string]bool)
+	for _, config := range cfg.USBCameras {
+		err := config.Validate()
+		if err != nil {
+			return err
+		}
+		_, exists := names[config.Name]
+		if exists {
+			return errors.New("camera name duplicated")
+		}
+		names[config.Name] = true
+	}
+	return nil
 }
 
 func (cfg Config) GetUSBCamera(name string) (capture.USBConfig, error) {

@@ -16,6 +16,33 @@ type USBConfig struct {
 	CodecFOURCC  string               `json:"codec"`
 }
 
+func (cfg USBConfig) Validate() error {
+	if cfg.Name == "" {
+		return errors.New("empty name")
+	}
+	if cfg.DeviceIndex < 0 {
+		return errors.New("invalid device index")
+	}
+	if cfg.FrameHeight <= 0 {
+		return errors.New("invalid frame height")
+	}
+	if cfg.FrameWidth <= 0 {
+		return errors.New("invalid frame width")
+	}
+	if cfg.FPS <= 0 {
+		return errors.New("invalid FPS")
+	}
+	if len(cfg.CodecFOURCC) != 4 {
+		return errors.New("invalid FOURCC")
+	}
+	for _, r := range cfg.CodecFOURCC {
+		if r > 127 {
+			return errors.New("invalid codecFOURCC")
+		}
+	}
+	return nil
+}
+
 func OpenUSB(cfg USBConfig) (*gocv.VideoCapture, error) {
 	camera, err := gocv.VideoCaptureDeviceWithAPI(cfg.DeviceIndex, cfg.VideoBackend)
 	if err != nil {
