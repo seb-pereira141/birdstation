@@ -62,6 +62,11 @@ func main() {
 			fmt.Println("Error:", err)
 			return
 		}
+		err = motion.Blur(grayFrame, &grayFrame)
+		if err != nil {
+			fmt.Println("Error:", err)
+			return
+		}
 		err := window.IMShow(grayFrame)
 		if err != nil {
 			fmt.Println("Error:", err)
