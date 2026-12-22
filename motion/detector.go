@@ -29,3 +29,15 @@ func Blur(src gocv.Mat, dst *gocv.Mat) error {
 	}
 	return nil
 }
+
+func Difference(prev gocv.Mat, current gocv.Mat, dst *gocv.Mat) error {
+	err := gocv.AbsDiff(prev, current, dst)
+	if err != nil {
+		return fmt.Errorf("failed to calculate frame difference: %w", err)
+	}
+	return nil
+}
+
+func Binarize(src gocv.Mat, dst *gocv.Mat) {
+	gocv.Threshold(src, dst, 25, 255, gocv.ThresholdBinary)
+}
