@@ -41,3 +41,14 @@ func Difference(prev gocv.Mat, current gocv.Mat, dst *gocv.Mat) error {
 func Binarize(src gocv.Mat, dst *gocv.Mat) {
 	gocv.Threshold(src, dst, 25, 255, gocv.ThresholdBinary)
 }
+
+func ChangedPercent(mask gocv.Mat) float64 {
+	changedPixels := gocv.CountNonZero(mask)
+	totalPixels := mask.Rows() * mask.Cols()
+
+	if totalPixels == 0 {
+		return 0
+	}
+
+	return float64(changedPixels) / float64(totalPixels) * 100
+}

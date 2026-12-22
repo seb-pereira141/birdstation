@@ -60,6 +60,7 @@ func main() {
 		return
 	}
 
+	const motionThresholdPercent = 0.1
 	var key int
 	for key != 'q' {
 		readOK := camera.Read(&frame)
@@ -93,6 +94,12 @@ func main() {
 			}
 
 			motion.Binarize(diffFrame, &diffFrame)
+
+			changedPercent := motion.ChangedPercent(diffFrame)
+
+			if changedPercent >= motionThresholdPercent {
+				fmt.Printf("Motion detected: %.3f%%\n", changedPercent)
+			}
 
 			err = window.IMShow(diffFrame)
 		} else {
