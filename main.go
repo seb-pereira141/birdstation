@@ -3,11 +3,10 @@ package main
 import (
 	"fmt"
 	"os"
-	"path/filepath"
-	"time"
 
 	"github.com/seb-pereira141/birdstation/capture"
 	"github.com/seb-pereira141/birdstation/config"
+	"github.com/seb-pereira141/birdstation/snapshot"
 
 	"gocv.io/x/gocv"
 )
@@ -62,14 +61,11 @@ func main() {
 		}
 		key = window.WaitKey(1)
 		if key == 's' {
-			timestamp := time.Now().Format("2006-01-02_15-04-05.000")
-			filename := fmt.Sprintf("%s_%s.jpg", usbCfg.Name, timestamp)
-			path := filepath.Join("photos", filename)
-			captureOK := gocv.IMWrite(path, frame)
-			if captureOK {
-				fmt.Println("Snapshot captured to", path)
+			path, err := snapshot.Save(frame, usbCfg.Name, "photos")
+			if err != nil {
+				fmt.Println("Error:", err)
 			} else {
-				fmt.Println("Snapshot error")
+				fmt.Println("Snapshot saved to", path)
 			}
 		}
 	}
