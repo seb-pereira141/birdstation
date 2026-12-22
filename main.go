@@ -6,6 +6,7 @@ import (
 
 	"github.com/seb-pereira141/birdstation/capture"
 	"github.com/seb-pereira141/birdstation/config"
+	"github.com/seb-pereira141/birdstation/motion"
 	"github.com/seb-pereira141/birdstation/snapshot"
 
 	"gocv.io/x/gocv"
@@ -38,6 +39,8 @@ func main() {
 	defer frame.Close()
 	window := gocv.NewWindow("Birdstation")
 	defer window.Close()
+	grayFrame := gocv.NewMat()
+	defer grayFrame.Close()
 	err = os.MkdirAll("photos", 0755)
 	if err != nil {
 		fmt.Println("Error: failed to create directory")
@@ -54,7 +57,12 @@ func main() {
 			fmt.Println("Error: Image not captured")
 			return
 		}
-		err := window.IMShow(frame)
+		err = motion.ToGray(frame, &grayFrame)
+		if err != nil {
+			fmt.Println("Error:", err)
+			return
+		}
+		err := window.IMShow(grayFrame)
 		if err != nil {
 			fmt.Println("Error:", err)
 			return
