@@ -45,14 +45,8 @@ func main() {
 	window := gocv.NewWindow("Birdstation")
 	defer window.Close()
 
-	grayFrame := gocv.NewMat()
-	defer grayFrame.Close()
-
-	prevFrame := gocv.NewMat()
-	defer prevFrame.Close()
-
-	diffFrame := gocv.NewMat()
-	defer diffFrame.Close()
+	detector := motion.NewDetector()
+	defer detector.Close()
 
 	err = os.MkdirAll("photos", 0755)
 	if err != nil {
@@ -60,7 +54,6 @@ func main() {
 		return
 	}
 
-	const motionThresholdPercent = 0.1
 	var key int
 	for key != 'q' {
 		readOK := camera.Read(&frame)
@@ -74,44 +67,16 @@ func main() {
 			return
 		}
 
-		err = motion.ToGray(frame, &grayFrame)
+		detected, changedPercent, err := detector.Detect(frame)
 		if err != nil {
 			fmt.Println("Error:", err)
 			return
 		}
-
-		err = motion.Blur(grayFrame, &grayFrame)
-		if err != nil {
-			fmt.Println("Error:", err)
-			return
+		if detected {
+			fmt.Printf("Motion detected: %.3f%%\n", changedPercent)
 		}
 
-		if !prevFrame.Empty() {
-			err = motion.Difference(prevFrame, grayFrame, &diffFrame)
-			if err != nil {
-				fmt.Println("Error:", err)
-				return
-			}
-
-			motion.Binarize(diffFrame, &diffFrame)
-
-			changedPercent := motion.ChangedPercent(diffFrame)
-
-			if changedPercent >= motionThresholdPercent {
-				fmt.Printf("Motion detected: %.3f%%\n", changedPercent)
-			}
-
-			err = window.IMShow(diffFrame)
-		} else {
-			err = window.IMShow(grayFrame)
-		}
-
-		if err != nil {
-			fmt.Println("Error:", err)
-			return
-		}
-
-		err = grayFrame.CopyTo(&prevFrame)
+		err = window.IMShow(frame)
 		if err != nil {
 			fmt.Println("Error:", err)
 			return
